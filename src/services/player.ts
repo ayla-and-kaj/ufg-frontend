@@ -14,8 +14,8 @@ export async function play(name: string) {
     });
 
     if (!response.ok) {
-        const error = await response.text();
-        throw new Error("Could not create player");
+        const error = await response.json().catch(() => null);
+        throw new Error(error?.message ?? "Something went wrong...");
     }
 
     return response.json() as Promise<Player>;

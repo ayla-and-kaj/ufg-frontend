@@ -10,12 +10,15 @@ interface Props {
 
 export default function View(props: Props) {
     return (
-        <section className="p-4 rounded-md font-semibold  bg-neutral-100 border-neutral-200 border-solid border-3 w-4/6 max-h-3/4 flex flex-col gap-2">
-            <section className="flex flex-col -space-y-0.5">
+        <>
+            <section className="flex flex-col items-center -space-y-0.5">
                 <Title>{props.title}</Title>
                 <Text>{props.subtitle}</Text>
             </section>
-            {props.children}
-        </section>
+
+            <section className="p-4 rounded-md font-semibold w-4/6 max-h-3/4 flex flex-col gap-2">
+                {props.children}
+            </section>
+        </>
     );
 }

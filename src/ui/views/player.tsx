@@ -1,13 +1,17 @@
 import View from "@/ui/components/view";
 import Input from "@/ui/components/input";
+import Button from "@/ui/components/button";
 import { useState } from "react";
 import Card from "@/ui/components/card";
 import { VehicleKey } from "@/config/key";
 import { play as login } from "@/services/player";
 import usePlayer from "@/stores/player";
+import { useNotifications } from "@/stores/notification";
+import { NotificationType } from "../components/notification/type";
 
 export default function PlayerView() {
     const store = usePlayer();
+    const { notify } = useNotifications();
     const [model, setModel] = useState(VehicleKey.PLANE as VehicleKey);
     const [username, setUsername] = useState("");
 
@@ -16,16 +20,26 @@ export default function PlayerView() {
             const player = await login(username);
             store.loadPlayer(player);
         } catch (error) {
-            alert(error);
+            const message = (error as Error).message;
+            notify({
+                type: NotificationType.ERROR,
+                title: "Player could not be created",
+                message: message,
+                duration: 3000,
+            });
         }
     }
 
     return (
-        <View title="Welcome" subtitle="Welcome to our untitled flying game!">
+        <View
+            title="Untitled Flying Game"
+            subtitle="Please select a vehicle and enter a username!"
+        >
             <section className="grid sm:grid-cols-4 gap-2">
                 {Object.values(VehicleKey).map((key: VehicleKey) => {
                     return (
                         <Card
+                            key={key}
                             title={key}
                             image={key}
                             selected={model === key}
@@ -42,12 +56,7 @@ export default function PlayerView() {
                     placeholder="Username"
                 />
 
-                <button
-                    className="bg-neutral-400 text-neutral-100 hover:bg-neutral-500 cursor-pointer transition-colors duration-75 rounded-md uppercase"
-                    onClick={play}
-                >
-                    Play
-                </button>
+                <Button onClick={play}>Play</Button>
             </fieldset>
         </View>
     );

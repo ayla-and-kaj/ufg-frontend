@@ -4,3 +4,14 @@
 @theme {
     --font-sans: "Nunito", "sans-serif";
 }
+
+@keyframes slide {
+    from {
+        opacity: 0;
+        transform: translateX(-8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
