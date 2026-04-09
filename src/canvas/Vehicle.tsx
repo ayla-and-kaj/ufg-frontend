@@ -1,12 +1,12 @@
-import { useAnimations, useGLTF, useKeyboardControls } from "@react-three/drei";
+import { useAnimations, useGLTF } from "@react-three/drei";
 import { useEffect, useRef } from "react";
-import * as THREE from "three"
-import { useFitCameraToModel } from "../hooks/useFitCameraToModel"
-import { useVehicleControls } from "../hooks/useVehicleControls";
-import { useFollowCamera } from "../hooks/useFollowCamera";
+import * as THREE from "three";
+import { useFitCameraToModel } from "@/hooks/useFitCameraToModel";
+import { useVehicleControls } from "@/hooks/useVehicleControls";
+import { useFollowCamera } from "@/hooks/useFollowCamera";
 
 export default function Vehicle() {
-    const { scene, animations } = useGLTF("/models/plane.glb")
+    const { scene, animations } = useGLTF("/models/plane.glb");
     const modelRef = useRef<THREE.Group>(null);
     const { actions, names } = useAnimations(animations, modelRef);
 
@@ -15,8 +15,8 @@ export default function Vehicle() {
         if (action) {
             action.reset().play();
         }
-    }, [actions, names])
-    
+    }, [actions, names]);
+
     useVehicleControls(modelRef);
     useFollowCamera(modelRef);
     useFitCameraToModel(modelRef, { distanceMultiplier: 0.5, offsetY: 0 });
@@ -30,5 +30,5 @@ export default function Vehicle() {
                 position={[0, -0.5, 0]}
             />
         </>
-    )
+    );
 }
