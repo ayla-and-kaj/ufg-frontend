@@ -25,9 +25,8 @@ export function useVehicleControls(modelRef: React.RefObject<THREE.Group | null>
     modelRef.current.translateZ(velocityRef.current * delta);
 
     if (Math.abs(velocityRef.current) > 0.1) {
-      const direction = velocityRef.current > 0 ? 1 : -1;
-      if (left) modelRef.current.rotation.y += TURN_SPEED * delta * direction;
-      if (right) modelRef.current.rotation.y -= TURN_SPEED * delta * direction;
+      if (left) modelRef.current.rotation.y += TURN_SPEED * delta
+      if (right) modelRef.current.rotation.y -= TURN_SPEED * delta
     }
   });
 }
