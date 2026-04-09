@@ -1,28 +1,26 @@
 import { useAnimations, useGLTF } from "@react-three/drei";
 import { useEffect, useRef } from "react";
-import * as THREE from "three"
-import { useFitCameraToModel } from "../hooks/useFitCameraToModel"
-import { useVehicleControls } from "../hooks/useVehicleControls";
-import { useFollowCamera } from "../hooks/useFollowCamera";
-import { VEHICLE_CONFIGS } from "../config/vehicles";
-import { useVehicleStore } from "../stores/vehicle";
-
+import * as THREE from "three";
+import { useFitCameraToModel } from "@/hooks/fit-camera";
+import { useVehicleControls } from "@/hooks/controls";
+import { useFollowCamera } from "@/hooks/follow-camera";
+import { VEHICLE_CONFIGS } from "@/config/vehicles";
+import { useVehicleStore } from "@/stores/vehicle";
+import { VehicleKey } from "@/config/key";
 
 export default function Vehicle() {
     const activeVehicle = useVehicleStore((s) => s.activeVehicle);
-    const config = VEHICLE_CONFIGS[activeVehicle];
+    const config = VEHICLE_CONFIGS[activeVehicle as VehicleKey];
 
-    const { scene, animations } = useGLTF(config.modelPath)
+    const { scene, animations } = useGLTF(config.modelPath);
     const modelRef = useRef<THREE.Group>(null);
     const { actions, names } = useAnimations(animations, modelRef);
 
     useEffect(() => {
         const action = actions[names[0]];
-        console.log(scene)
-        if (action) {
-            action.reset().play();
-        }
-    }, [actions, names]);
+        if (!action) return;
+        action.reset().play();
+    }, [actions, names, scene]);
 
     useVehicleControls(modelRef);
     useFollowCamera(modelRef, config);

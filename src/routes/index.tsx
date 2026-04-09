@@ -1,4 +1,7 @@
-import PlayerView from "@/ui/views/player";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
-export const Route = createFileRoute("/")({ component: PlayerView });
+export const Route = createFileRoute("/")({
+    beforeLoad: () => {
+        throw redirect({ to: "/player" });
+    },
+});

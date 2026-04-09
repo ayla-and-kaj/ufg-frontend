@@ -1,6 +1,6 @@
 export const VehicleKey = {
-    AMBULANCE: "ambulance",
     PLANE: "plane",
+    AMBULANCE: "ambulance",
     BOAT: "boat",
     TRAIN: "train",
 } as const;

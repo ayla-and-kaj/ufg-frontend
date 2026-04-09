@@ -1,7 +1,7 @@
 import { Canvas } from "@react-three/fiber";
-import Vehicle from "@/canvas/Vehicle";
+import Vehicle from "@/canvas/vehicle";
 import { KeyboardControls } from "@react-three/drei";
-import Surroundings from "@/canvas/Surroundings";
+import Surroundings from "@/canvas/environment";
 
 export default function Scene() {
     return (
