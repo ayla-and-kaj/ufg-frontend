@@ -3,7 +3,7 @@ import Input from "@/ui/components/input";
 import Button from "@/ui/components/button";
 import { useState } from "react";
 import Card from "@/ui/components/card";
-import { VehicleKey } from "@/config/key";
+import { VehicleKey } from "@/models/vehicle";
 import { play as login } from "@/services/player";
 import usePlayer from "@/stores/player";
 import { useNotifications } from "@/stores/notification";
@@ -19,11 +19,14 @@ export default function PlayerView() {
         try {
             const player = await login(username);
             store.loadPlayer(player);
+
+            setUsername("");
+            setModel(VehicleKey.PLANE);
         } catch (error) {
             const message = (error as Error).message;
             notify({
                 type: NotificationType.ERROR,
-                title: "Player could not be created",
+                title: "Player could not be added",
                 message: message,
                 duration: 3000,
             });
@@ -53,7 +56,7 @@ export default function PlayerView() {
                 <Input
                     value={username}
                     onChange={setUsername}
-                    placeholder="Username"
+                    placeholder="Enter username here..."
                 />
 
                 <Button onClick={play}>Play</Button>

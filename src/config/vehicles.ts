@@ -1,4 +1,7 @@
-import { VehicleKey, type VehicleKey as VehicleKeyType } from "@/config/key";
+import {
+    VehicleKey,
+    type VehicleKey as VehicleKeyType,
+} from "@/models/vehicle";
 import { useGLTF } from "@react-three/drei";
 
 export interface VehicleConfig {

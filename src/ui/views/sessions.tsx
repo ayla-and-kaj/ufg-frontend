@@ -1,7 +1,7 @@
 import View from "@/ui/components/view";
 import Input from "@/ui/components/input";
 import Card from "@/ui/components/card";
-import { VehicleKey } from "@/config/key";
+import { VehicleKey } from "@/models/vehicle";
 
 export default function SessionView() {
     return (

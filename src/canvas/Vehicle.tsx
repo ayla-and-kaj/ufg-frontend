@@ -6,7 +6,7 @@ import { useVehicleControls } from "@/hooks/controls";
 import { useFollowCamera } from "@/hooks/follow-camera";
 import { VEHICLE_CONFIGS } from "@/config/vehicles";
 import { useVehicleStore } from "@/stores/vehicle";
-import { VehicleKey } from "@/config/key";
+import { VehicleKey } from "@/models/vehicle";
 
 export default function Vehicle() {
     const activeVehicle = useVehicleStore((s) => s.activeVehicle);

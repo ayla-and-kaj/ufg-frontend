@@ -30,7 +30,7 @@ export function Notification(props: Props) {
             onClick={() => props.onDismiss(props.id)}
         >
             <section className="flex flex-col -space-y-0.5">
-                <p>{props.title}</p>
+                <p className="text-neutral-700 font-semibold">{props.title}</p>
                 {props.message && (
                     <p className="text-sm text-neutral-400">{props.message}</p>
                 )}
