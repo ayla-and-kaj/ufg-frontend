@@ -1,13 +1,13 @@
 import View from "@/ui/components/view";
 import Input from "@/ui/components/input";
 import Card from "@/ui/components/card";
-import { VehicleKey } from "@/models/vehicle";
+import { Vehicle } from "@/models/vehicle";
 
 export default function SessionView() {
     return (
         <View title="Sessions" subtitle="An overview of all available sessions">
             <section className="grid sm:grid-cols-4 gap-2">
-                {Object.values(VehicleKey).map((key: VehicleKey) => {
+                {Object.values(Vehicle).map((key: Vehicle) => {
                     return (
                         <Card
                             title={key}

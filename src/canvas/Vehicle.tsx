@@ -6,11 +6,11 @@ import { useVehicleControls } from "@/hooks/controls";
 import { useFollowCamera } from "@/hooks/follow-camera";
 import { VEHICLE_CONFIGS } from "@/config/vehicles";
 import { useVehicleStore } from "@/stores/vehicle";
-import { VehicleKey } from "@/models/vehicle";
+import { Vehicle } from "@/models/vehicle";
 
 export default function Vehicle() {
     const activeVehicle = useVehicleStore((s) => s.activeVehicle);
-    const config = VEHICLE_CONFIGS[activeVehicle as VehicleKey];
+    const config = VEHICLE_CONFIGS[activeVehicle as Vehicle];
 
     const { scene, animations } = useGLTF(config.modelPath);
     const modelRef = useRef<THREE.Group>(null);

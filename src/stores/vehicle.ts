@@ -1,12 +1,12 @@
 import { create } from "zustand";
-import { VehicleKey } from "../config/vehicles"
+import { Vehicle } from "../config/vehicles";
 
 type VehicleStore = {
-    activeVehicle: VehicleKey;
-    setActiveVehicle: (key: VehicleKey) => (void);
-}
+    activeVehicle: Vehicle;
+    setActiveVehicle: (key: Vehicle) => void;
+};
 
 export const useVehicleStore = create<VehicleStore>((set) => ({
     activeVehicle: "plane",
-    setActiveVehicle: (key) => set({ activeVehicle: key })
+    setActiveVehicle: (key) => set({ activeVehicle: key }),
 }));

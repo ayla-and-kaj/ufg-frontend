@@ -3,25 +3,27 @@ import Input from "@/ui/components/input";
 import Button from "@/ui/components/button";
 import { useState } from "react";
 import Card from "@/ui/components/card";
-import { VehicleKey } from "@/models/vehicle";
+import { Vehicle } from "@/models/vehicle";
 import { play as login } from "@/services/player";
 import usePlayer from "@/stores/player";
 import { useNotifications } from "@/stores/notification";
-import { NotificationType } from "../components/notification/type";
+import { NotificationType } from "@/ui/components/notification/type";
 
 export default function PlayerView() {
     const store = usePlayer();
     const { notify } = useNotifications();
-    const [model, setModel] = useState(VehicleKey.PLANE as VehicleKey);
     const [username, setUsername] = useState("");
+    const [vehicle, setVehicle] = useState(Vehicle.PLANE as Vehicle);
 
-    async function play() {
+    async function play(event: React.SyntheticEvent<HTMLFormElement>) {
+        event.preventDefault();
+
         try {
-            const player = await login(username);
+            const player = await login(username, vehicle);
             store.loadPlayer(player);
 
             setUsername("");
-            setModel(VehicleKey.PLANE);
+            setVehicle(Vehicle.PLANE);
         } catch (error) {
             const message = (error as Error).message;
             notify({
@@ -38,29 +40,31 @@ export default function PlayerView() {
             title="Untitled Flying Game"
             subtitle="Please select a vehicle and enter a username!"
         >
-            <section className="grid sm:grid-cols-4 gap-2">
-                {Object.values(VehicleKey).map((key: VehicleKey) => {
-                    return (
-                        <Card
-                            key={key}
-                            title={key}
-                            image={key}
-                            selected={model === key}
-                            select={() => setModel(key)}
-                        />
-                    );
-                })}
-            </section>
+            <form className="flex flex-col gap-2" onSubmit={play}>
+                <section className="grid sm:grid-cols-4 gap-2">
+                    {Object.values(Vehicle).map((key: Vehicle) => {
+                        return (
+                            <Card
+                                key={key}
+                                title={key}
+                                image={key}
+                                selected={vehicle === key}
+                                select={() => setVehicle(key)}
+                            />
+                        );
+                    })}
+                </section>
 
-            <fieldset className="grid grid-cols-[80%_20%] gap-2">
-                <Input
-                    value={username}
-                    onChange={setUsername}
-                    placeholder="Enter username here..."
-                />
+                <fieldset className="grid grid-cols-[80%_20%] gap-2">
+                    <Input
+                        value={username}
+                        onChange={setUsername}
+                        placeholder="Enter username here..."
+                    />
 
-                <Button onClick={play}>Play</Button>
-            </fieldset>
+                    <Button>Play</Button>
+                </fieldset>
+            </form>
         </View>
     );
 }

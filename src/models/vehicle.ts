@@ -1,8 +1,8 @@
-export const VehicleKey = {
+export const Vehicle = {
     PLANE: "plane",
     AMBULANCE: "ambulance",
     BOAT: "boat",
     TRAIN: "train",
 } as const;
 
-export type VehicleKey = (typeof VehicleKey)[keyof typeof VehicleKey];
+export type Vehicle = (typeof Vehicle)[keyof typeof Vehicle];

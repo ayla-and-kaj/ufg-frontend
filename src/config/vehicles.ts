@@ -1,7 +1,4 @@
-import {
-    VehicleKey,
-    type VehicleKey as VehicleKeyType,
-} from "@/models/vehicle";
+import { Vehicle, type Vehicle as VehicleType } from "@/models/vehicle";
 import { useGLTF } from "@react-three/drei";
 
 export interface VehicleConfig {
@@ -12,29 +9,29 @@ export interface VehicleConfig {
     cameraTargetOffsetY: number;
 }
 
-export const VEHICLE_CONFIGS: Record<VehicleKeyType, VehicleConfig> = {
-    [VehicleKey.AMBULANCE]: {
+export const VEHICLE_CONFIGS: Record<VehicleType, VehicleConfig> = {
+    [Vehicle.AMBULANCE]: {
         modelPath: "/models/cars/ambulance.glb",
         scale: 0.65,
         position: [0, -0.5, 0],
         cameraOffset: [0, 2, -3],
         cameraTargetOffsetY: 0.5,
     },
-    [VehicleKey.PLANE]: {
+    [Vehicle.PLANE]: {
         modelPath: "/models/plane.glb",
         scale: 1,
         position: [0, -0.5, 0],
         cameraOffset: [0, 2, -3],
         cameraTargetOffsetY: 0.5,
     },
-    [VehicleKey.BOAT]: {
+    [Vehicle.BOAT]: {
         modelPath: "/models/boats/ship-pirate-large.glb",
         scale: 0.15,
         position: [0, -0.5, 0],
         cameraOffset: [0, 2, -3],
         cameraTargetOffsetY: 0.7,
     },
-    [VehicleKey.TRAIN]: {
+    [Vehicle.TRAIN]: {
         modelPath: "/models/trains/train-locomotive-b.glb",
         scale: 0.6,
         position: [0, -0.5, 0],

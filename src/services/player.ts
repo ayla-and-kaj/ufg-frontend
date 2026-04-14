@@ -1,8 +1,9 @@
 import { type Player } from "@/models/player";
+import { type Vehicle } from "@/models/vehicle";
 
 const URL = "http://localhost:8000/players";
 
-export async function play(name: string) {
+export async function play(name: string, vehicle: Vehicle) {
     if (name.length <= 0) throw new Error("Username is empty");
 
     const response = await fetch(URL, {
@@ -10,7 +11,7 @@ export async function play(name: string) {
         headers: {
             "Content-Type": "application/json",
         },
-        body: JSON.stringify({ name }),
+        body: JSON.stringify({ name, vehicle }),
     });
 
     if (!response.ok) {
