@@ -5,12 +5,12 @@ import { useFitCameraToModel } from "@/hooks/fit-camera";
 import { useVehicleControls } from "@/hooks/controls";
 import { useFollowCamera } from "@/hooks/follow-camera";
 import { VEHICLE_CONFIGS } from "@/config/vehicles";
-import { useVehicleStore } from "@/stores/vehicle";
-import { Vehicle } from "@/models/vehicle";
+import { Vehicle as Model } from "@/models/vehicle";
+import usePlayer from "@/stores/player";
 
 export default function Vehicle() {
-    const activeVehicle = useVehicleStore((s) => s.activeVehicle);
-    const config = VEHICLE_CONFIGS[activeVehicle as Vehicle];
+    const vehicle = usePlayer((store) => store.player?.vehicle ?? Model.PLANE);
+    const config = VEHICLE_CONFIGS[vehicle];
 
     const { scene, animations } = useGLTF(config.modelPath);
     const modelRef = useRef<THREE.Group>(null);
@@ -30,7 +30,7 @@ export default function Vehicle() {
         <>
             <primitive
                 ref={modelRef}
-                key={activeVehicle}
+                key={vehicle}
                 object={scene}
                 scale={config.scale}
                 position={[0, -0.5, 0]}

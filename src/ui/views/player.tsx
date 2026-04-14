@@ -12,15 +12,22 @@ import { NotificationType } from "@/ui/components/notification/type";
 export default function PlayerView() {
     const store = usePlayer();
     const { notify } = useNotifications();
-    const [username, setUsername] = useState("");
+    const [name, setUsername] = useState("");
     const [vehicle, setVehicle] = useState(Vehicle.PLANE as Vehicle);
 
     async function play(event: React.SyntheticEvent<HTMLFormElement>) {
         event.preventDefault();
 
         try {
-            const player = await login(username, vehicle);
+            const player = await login(name, vehicle);
             store.loadPlayer(player);
+
+            notify({
+                type: NotificationType.INFO,
+                title: "Login was succesful!",
+                message: `Logged in as "${player.name}"`,
+                duration: 3000,
+            });
 
             setUsername("");
             setVehicle(Vehicle.PLANE);
@@ -28,7 +35,7 @@ export default function PlayerView() {
             const message = (error as Error).message;
             notify({
                 type: NotificationType.ERROR,
-                title: "Player could not be added",
+                title: "Something went wrong!",
                 message: message,
                 duration: 3000,
             });
@@ -57,7 +64,7 @@ export default function PlayerView() {
 
                 <fieldset className="grid grid-cols-[80%_20%] gap-2">
                     <Input
-                        value={username}
+                        value={name}
                         onChange={setUsername}
                         placeholder="Enter username here..."
                     />
