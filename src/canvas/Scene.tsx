@@ -7,6 +7,7 @@ import { useEffect } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import TileMap from "@/canvas/TileMap";
 import Targets from "@/canvas/Targets";
+import OtherPlayers from "@/canvas/OtherPlayers.tsx";
 
 export default function Scene() {
     const playerStore = usePlayer();
@@ -37,6 +38,7 @@ export default function Scene() {
                 <Vehicle />
                 <TileMap />
                 <Targets />
+                <OtherPlayers />
             </Canvas>
         </KeyboardControls>
     );
