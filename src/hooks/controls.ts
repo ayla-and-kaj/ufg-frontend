@@ -2,8 +2,9 @@ import { useRef } from "react";
 import { useKeyboardControls } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
+import { useVehicleStore } from "../stores/useVehicleStore";
 
-const TURN_SPEED = 2;
+const TURN_SPEED = 1;
 const MAX_SPEED = 7;
 
 export function useVehicleControls(modelRef: React.RefObject<THREE.Group | null>) {
@@ -28,5 +29,7 @@ export function useVehicleControls(modelRef: React.RefObject<THREE.Group | null>
       if (left) modelRef.current.rotation.y += TURN_SPEED * delta
       if (right) modelRef.current.rotation.y -= TURN_SPEED * delta
     }
+
+    useVehicleStore.getState().setVehiclePosition(modelRef.current.position.clone());
   });
 }

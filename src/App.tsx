@@ -8,13 +8,13 @@ import { NotificationContainer } from "@/ui/components/notification/container";
 const client = new QueryClient();
 
 export default function App() {
-    const { notifications, onDismiss } = useNotifications();
+  const { notifications, onDismiss } = useNotifications();
 
-    return (
-        <QueryClientProvider client={client}>
-            <NotificationContainer notifications={notifications} />
+  return (
+    <QueryClientProvider client={client}>
+      <NotificationContainer notifications={notifications} />
 
-            <RouterProvider router={router} />
-        </QueryClientProvider>
-    );
+      <RouterProvider router={router} />
+    </QueryClientProvider>
+  );
 }
