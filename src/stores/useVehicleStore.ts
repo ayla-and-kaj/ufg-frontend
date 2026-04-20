@@ -1,12 +1,16 @@
 import { create } from "zustand";
-import { VehicleKey } from "../config/vehicles"
+import * as THREE from "three";
 
 type VehicleStore = {
-    activeVehicle: VehicleKey;
-    setActiveVehicle: (key: VehicleKey) => (void);
-}
+  activeVehicle: string;
+  setActiveVehicle: (v: string) => void;
+  vehiclePosition: THREE.Vector3;
+  setVehiclePosition: (p: THREE.Vector3) => void;
+};
 
 export const useVehicleStore = create<VehicleStore>((set) => ({
-    activeVehicle: "plane",
-    setActiveVehicle: (key) => set({ activeVehicle: key })
+  activeVehicle: "plane",
+  setActiveVehicle: (v) => set({ activeVehicle: v }),
+  vehiclePosition: new THREE.Vector3(),
+  setVehiclePosition: (p) => set({ vehiclePosition: p }),
 }));

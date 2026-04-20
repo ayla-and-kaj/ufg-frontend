@@ -6,6 +6,8 @@ import { useVehicleControls } from "../hooks/useVehicleControls";
 import { useFollowCamera } from "../hooks/useFollowCamera";
 import { VEHICLE_CONFIGS } from "../config/vehicles";
 import { useVehicleStore } from "../stores/useVehicleStore";
+import Projectiles from "./Projectiles";
+import { useProjectiles } from "../hooks/useProjectiles";
 
 
 export default function Vehicle() {
@@ -26,6 +28,7 @@ export default function Vehicle() {
 
     useVehicleControls(modelRef);
     useFollowCamera(modelRef, config);
+    useProjectiles(modelRef);
     useFitCameraToModel(modelRef, { distanceMultiplier: 0.5, offsetY: 0 });
 
     return (
@@ -37,6 +40,7 @@ export default function Vehicle() {
                 scale={config.scale}
                 position={[0, -0.5, 0]}
             />
+            <Projectiles />
         </>
     )
 }

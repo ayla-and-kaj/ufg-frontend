@@ -1,6 +1,6 @@
 import { VEHICLE_CONFIGS, VehicleKey } from "../config/vehicles";
 import { useVehicleStore } from "../stores/useVehicleStore";
-import "../styles/VehicleSelector.css"
+import "../styles/buttons.css"
 
 
 export default function VehicleSelector() {
@@ -12,7 +12,7 @@ export default function VehicleSelector() {
                 <button
                     key={key}
                     onClick={() => setActiveVehicle(key)}
-                    className={`selector-btn ${activeVehicle === key ? "active" : ""}`}
+                    className={`btn ${activeVehicle === key ? "btn-active" : ""}`}
                 >
                     {key}
                 </button>

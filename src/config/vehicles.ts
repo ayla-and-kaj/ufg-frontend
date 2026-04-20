@@ -16,13 +16,13 @@ export const VEHICLE_CONFIGS: Record<VehicleKey, VehicleConfig> = {
     scale: 0.65,
     position: [0, -0.5, 0],
     cameraOffset: [0, 2, -3],
-    cameraTargetOffsetY: 0.5,
+    cameraTargetOffsetY: 1,
   },
   plane: {
     modelPath: "/models/plane.glb",
     scale: 1,
     position: [0, -0.5, 0],
-    cameraOffset: [0, 2, -3],
+    cameraOffset: [0, 1, -3],
     cameraTargetOffsetY: 0.5,
   },
   boat: {
@@ -30,14 +30,14 @@ export const VEHICLE_CONFIGS: Record<VehicleKey, VehicleConfig> = {
     scale: 0.15,
     position: [0, -0.5, 0],
     cameraOffset: [0, 2, -3],
-    cameraTargetOffsetY: 0.7,
+    cameraTargetOffsetY: 1,
   },
   train: {
     modelPath: "/models/trains/train-locomotive-b.glb",
     scale: 0.6,
     position: [0, -0.5, 0],
     cameraOffset: [0, 2, -3],
-    cameraTargetOffsetY: 0.50,
+    cameraTargetOffsetY: 1,
   }
 };
 
