@@ -1,5 +1,6 @@
 import Scene from './canvas/Scene'
 import './styles/App.css'
+import TargetReset from './ui/TargetReset'
 import VehicleSelector from './ui/VehicleSelector'
 
 function App() {
@@ -8,6 +9,7 @@ function App() {
     <div className='w-full h-screen overflow-hidden'>
       <Scene />
       <VehicleSelector />
+      <TargetReset />
     </div>
   )
 }

@@ -1,15 +1,18 @@
-import { Environment, Sky } from "@react-three/drei";
+import { useGLTF } from "@react-three/drei";
+import { useRef } from "react";
+import * as THREE from "three"
 
 
 export default function Surroundings() {
+    const { scene } = useGLTF("/models/cartoon_world_map.glb")
+    const modelRef = useRef<THREE.Group>(null);
+
     return (
-        <>
-            <Sky sunPosition={[100, 20, 100]} />
-            <Environment preset="forest" />
-            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -2, 0]}>
-                <planeGeometry args={[30, 30]} />
-                <meshStandardMaterial color="green" />
-            </mesh>
-        </>
+        <primitive
+            ref={modelRef}
+            object={scene}
+            scale={[3,1,3]}
+            position={[0, -1, 0]}
+        />
     );
 }
