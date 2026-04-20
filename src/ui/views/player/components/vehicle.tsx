@@ -1,5 +1,5 @@
 import { cn } from "@/lib/styles";
-import CheckIcon from "@/ui/components/icons/check";
+import CheckIcon from "@/ui/components/icons/Check";
 
 interface Props {
     title: string;

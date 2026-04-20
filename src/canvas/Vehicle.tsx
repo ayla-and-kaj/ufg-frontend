@@ -7,9 +7,8 @@ import { useFollowCamera } from "@/hooks/follow-camera";
 import { VEHICLE_CONFIGS } from "@/config/vehicles";
 import { Vehicle as Model } from "@/models/vehicle";
 import usePlayer from "@/stores/player";
-import { useVehicleStore } from "@/stores/useVehicleStore";
 import Projectiles from "./Projectiles";
-import { useProjectiles } from "../hooks/useProjectiles";
+import { useProjectiles } from "../hooks/projectiles";
 
 
 export default function Vehicle() {

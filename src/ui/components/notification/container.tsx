@@ -1,7 +1,7 @@
 import {
     Notification,
     Props as NotificationProps,
-} from "@/ui/components/notification/notification";
+} from "@/ui/components/notification/Notification";
 
 interface Props {
     notifications: NotificationProps[];

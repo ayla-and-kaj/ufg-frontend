@@ -1,11 +1,23 @@
 import { Canvas } from "@react-three/fiber";
-import Vehicle from "@/canvas/vehicle";
+import Vehicle from "@/canvas/Vehicle";
 import { KeyboardControls } from "@react-three/drei";
-import Surroundings from "@/canvas/environment";
-import Targets from "./Targets";
-import TileMap from "./TileMap";
+import usePlayer from "@/stores/player";
+import useSession from "@/stores/session";
+import { useEffect } from "react";
+import { useNavigate } from "@tanstack/react-router";
+import TileMap from "@/canvas/TileMap";
+import Targets from "@/canvas/Targets";
 
 export default function Scene() {
+    const playerStore = usePlayer();
+    const sessionStore = useSession();
+    const navigate = useNavigate();
+
+    useEffect(() => {
+        if (!playerStore.player) navigate({ to: "/player" });
+        if (sessionStore.session) navigate({ to: "/play" });
+    }, [playerStore, sessionStore])
+
     return (
         <KeyboardControls
             map={[

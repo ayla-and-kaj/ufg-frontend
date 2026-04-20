@@ -1,5 +1,5 @@
-import Title from "@/ui/components/title";
-import Text from "@/ui/components/text";
+import Title from "@/ui/components/Title";
+import Text from "@/ui/components/Text";
 
 interface Props {
     title: string;

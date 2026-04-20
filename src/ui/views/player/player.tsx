@@ -1,18 +1,18 @@
-import View from "@/ui/components/view";
-import Input from "@/ui/components/input";
-import Button from "@/ui/components/button";
+import View from "@/ui/components/View";
+import Input from "@/ui/components/Input";
+import Button from "@/ui/components/Button";
 import { useEffect, useState } from "react";
-import VehicleCard from "@/ui/views/player/components/vehicle";
 import { getEmoji, Vehicle, Vehicles } from "@/models/vehicle";
 import { play as login } from "@/services/player";
 import usePlayer from "@/stores/player";
 import { useNotifications } from "@/stores/notification";
 import { NotificationType } from "@/ui/components/notification/type";
-import NextIcon from "@/ui/components/icons/next";
-import PreviousIcon from "@/ui/components/icons/previous";
-import IconButton from "@/ui/components/icon-button";
-import Header from "@/ui/components/header";
+import NextIcon from "@/ui/components/icons/Next";
+import PreviousIcon from "@/ui/components/icons/Previous";
+import IconButton from "@/ui/components/IconButton";
+import Header from "@/ui/components/Header";
 import { useNavigate } from "@tanstack/react-router";
+import VehicleCard from "@/ui/views/player/components/Vehicle";
 
 export default function PlayerView() {
     const store = usePlayer();
