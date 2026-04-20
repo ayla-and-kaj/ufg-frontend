@@ -9,6 +9,7 @@ import { Vehicle as Model } from "@/models/vehicle";
 import usePlayer from "@/stores/player";
 import Projectiles from "./Projectiles";
 import { useProjectiles } from "../hooks/projectiles";
+import {useInterpolation} from "@/hooks/interpolation.ts";
 
 
 export default function Vehicle() {
@@ -29,6 +30,7 @@ export default function Vehicle() {
     useFollowCamera(modelRef, config);
     useProjectiles(modelRef);
     useFitCameraToModel(modelRef, { distanceMultiplier: 0.5, offsetY: 0 });
+    useInterpolation();
 
     return (
         <>

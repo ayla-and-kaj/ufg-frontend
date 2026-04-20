@@ -6,7 +6,10 @@ export default function OtherPlayers() {
     return (
         <>
             {Array.from(players.entries()).map(([id, player]) => (
-                <mesh key={id} position={player.position}>
+                <mesh
+                    key={id}
+                    position={[player.currentPosition.x, player.currentPosition.y, player.currentPosition.z]}
+                >
                     <boxGeometry args={[1, 1, 1]} />
                     <meshStandardMaterial color="blue" />
                 </mesh>
