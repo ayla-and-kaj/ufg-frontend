@@ -1,17 +1,20 @@
-import Scene from './canvas/Scene'
-import './styles/App.css'
-import TargetReset from './ui/TargetReset'
-import VehicleSelector from './ui/VehicleSelector'
+import "@/styles.css";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { RouterProvider } from "@tanstack/react-router";
+import { router } from "@/router";
+import { useNotifications } from "@/stores/notification";
+import { NotificationContainer } from "@/ui/components/notification/Container";
 
-function App() {
+const client = new QueryClient();
 
-  return (
-    <div className='w-full h-screen overflow-hidden'>
-      <Scene />
-      <VehicleSelector />
-      <TargetReset />
-    </div>
-  )
+export default function App() {
+    const { notifications } = useNotifications();
+
+    return (
+        <QueryClientProvider client={client}>
+            <NotificationContainer notifications={notifications} />
+
+            <RouterProvider router={router} />
+        </QueryClientProvider>
+    );
 }
-
-export default App
