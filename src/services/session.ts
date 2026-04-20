@@ -1,5 +1,5 @@
-import { type Session } from "@/models/session";
 import { type Location } from "@/models/location";
+import { type Session } from "@/models/session";
 
 const URL = "http://localhost:8000/sessions";
 
@@ -9,11 +9,7 @@ export async function getAll() {
         headers: { "Content-Type": "application/json" },
     });
 
-    if (!response.ok) {
-        const error = await response.text();
-        throw new Error("Failed to get sessions");
-    }
-
+    if (!response.ok) throw new Error("Failed to get sessions");
     return response.json() as Promise<Session[]>;
 }
 
@@ -26,11 +22,7 @@ export async function create(player: string) {
         body: JSON.stringify({ player }),
     });
 
-    if (!response.ok) {
-        const error = await response.text();
-        throw new Error("Failed to create session");
-    }
-
+    if (!response.ok) throw new Error("Failed to create session");
     return response.json() as Promise<Session>;
 }
 
@@ -44,10 +36,8 @@ export async function join(session: string, player: string) {
         body: JSON.stringify({ player }),
     });
 
-    if (!response.ok) {
-        const error = await response.text();
-        throw new Error("Failed to join session");
-    }
+    if (!response.ok) throw new Error("Failed to join session");
+    return response.json() as Promise<Session>;
 }
 
 export async function leave(session: string, player: string) {
@@ -60,10 +50,7 @@ export async function leave(session: string, player: string) {
         body: JSON.stringify({ player }),
     });
 
-    if (!response.ok) {
-        const error = await response.text();
-        throw new Error("Failed to leave session");
-    }
+    if (!response.ok) throw new Error("Failed to leave session");
 }
 
 export function send(
