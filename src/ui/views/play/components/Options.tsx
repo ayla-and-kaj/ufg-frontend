@@ -3,6 +3,8 @@ import { useNotifications } from "@/stores/notification";
 import usePlayer from "@/stores/player";
 import useSession from "@/stores/session";
 import Button from "@/ui/components/Button";
+import Card from "@/ui/components/card";
+import Input from "@/ui/components/Input";
 import { NotificationType } from "@/ui/components/notification/type";
 import { useNavigate } from "@tanstack/react-router";
 
@@ -43,10 +45,37 @@ export default function Options() {
         }
     }
 
+    function copy() {
+        if (!sessionStore.session) return;
+
+        navigator.clipboard.writeText(sessionStore.session.code);
+        notify({
+            type: NotificationType.ERROR,
+            title: "Copied code!",
+            message: `Copied code '${sessionStore.session.code}' to clipboard`,
+            duration: 3000,
+        });
+    }
+
+    if (!playerStore.player || !sessionStore.session) return null;
+
 
     return (
-        <section className="absolute right-2 bottom-2">
+        <section className="absolute right-2 bottom-2 rounded-md p-4 flex flex-col gap-2">
+            <p
+                className="bg-neutral-200 placeholder:text-neutral-500 w-full px-3 h-10 rounded-md flex items-center"
+            >
+                {`Username: ${playerStore.player.name}`}
+            </p>
+
+            <button
+                className="bg-neutral-200 text-left hover:bg-neutral-300 cursor-pointer transition-colors duration-75 placeholder:text-neutral-500 w-full min-w-48 px-3 h-10 rounded-md select-none"
+                onClick={() => copy()}
+            >
+                {`Code: ${sessionStore.session.code}`}
+            </button>
+
             <Button onClick={leave}>Leave Session</Button>
-        </section>
+        </section >
     )
 }
