@@ -10,6 +10,7 @@ import usePlayer from "@/stores/player";
 import Projectiles from "@/canvas/Projectiles";
 import { useProjectiles } from "@/hooks/projectiles";
 import { useInterpolation } from "@/hooks/interpolation.ts";
+import Explosions from "@/canvas/Explosions.tsx";
 
 
 export default function Vehicle() {
@@ -42,6 +43,7 @@ export default function Vehicle() {
                 position={[0, 0, 0]}
             />
             <Projectiles />
+            <Explosions />
         </>
     );
 }

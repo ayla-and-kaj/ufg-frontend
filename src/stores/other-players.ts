@@ -5,6 +5,8 @@ import { PlayerId } from "@/models/player";
 import usePlayer from "@/stores/player";
 import useSession from "@/stores/session";
 import { LocationMessage } from "@/services/socket/locations";
+import {useExplosionStore} from "@/stores/explosions.ts";
+import {playHitSound} from "@/lib/sounds.ts";
 
 export interface OtherPlayer {
     id: PlayerId;
@@ -110,6 +112,12 @@ export const useOtherPlayerStore = create<OtherPlayerStore>((set, get) => ({
         const { player } = usePlayer.getState();
         const { session } = useSession.getState();
         if (!player || !session) return;
+
+        const ref = get().refs.get(id);
+        if (ref) {
+            useExplosionStore.getState().spawnExplosion(ref.position);
+            playHitSound();
+        }
 
         await kill(session.id, id, player.id);
     },

@@ -3,6 +3,7 @@ import { useKeyboardControls } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { useProjectileStore } from "@/stores/projectile";
+import {playShootSound} from "@/lib/sounds.ts";
 
 const CHARGE_RATE = 1.2;
 const DRAIN_RATE = 0.6;
@@ -28,6 +29,8 @@ export function useProjectiles(modelRef: React.RefObject<THREE.Group | null>) {
                 position: modelRef.current.position.clone(),
                 direction,
             });
+
+            playShootSound();
 
             chargeRef.current = 0;
         } else {
