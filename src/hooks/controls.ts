@@ -3,11 +3,11 @@ import { useKeyboardControls } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { useVehicleStore } from "@/stores/vehicle";
-import { SimpleWebSocket } from "@/lib/websocket";
+import { SimpleWebSocket } from "@/services/socket";
 import useSession from "@/stores/session";
 import usePlayer from "@/stores/player";
 import { useOtherPlayerStore } from "@/stores/other-players";
-import { PlayerLocation } from "@/types/websocket";
+import { PlayerLocation } from "@/models/location";
 
 const TURN_SPEED = 1;
 const MAX_SPEED = 7;
@@ -20,24 +20,23 @@ export function useVehicleControls(modelRef: React.RefObject<THREE.Group | null>
 
     const session = useSession((state) => state.session);
     const player = usePlayer((state) => state.player);
-    const lastSentPos = useRef({ x: 0, z: 0 });
+    const lastSentRef = useRef({ x: 0, z: 0, rotation: 0 });
 
     useEffect(() => {
         if (session?.id && player?.id) {
             ws.connect(session.id, player.id);
 
             ws.onPositionUpdate((locations: PlayerLocation[]) => {
-                const otherPlayers = useOtherPlayerStore.getState();
+                const otherPlayerStore = useOtherPlayerStore.getState();
+
                 locations.forEach((location) => {
-                    // Don't update our own position
-                    if (location.player.id !== player.id) {
-                        otherPlayers.updatePlayer(
-                            location.player.id,
-                            location.player.name,
-                            location.location.x,
-                            location.location.z
-                        );
-                    }
+                    if (location.player.id === player.id) return;
+
+                    otherPlayerStore.updatePlayer(
+                        location.player,
+                        location.position,
+                        location.rotation
+                    );
                 });
             });
         }
@@ -68,10 +67,24 @@ export function useVehicleControls(modelRef: React.RefObject<THREE.Group | null>
         }
 
         const pos = modelRef.current.position;
-        if (Math.abs(pos.x - lastSentPos.current.x) > 0.5 ||
-            Math.abs(pos.z - lastSentPos.current.z) > 0.5) {
-            ws.sendPosition(pos.x, pos.y, pos.z);
-            lastSentPos.current = { x: pos.x, z: pos.z };
+        const currentRotation = modelRef.current.rotation.y;
+
+        const positionChanged = Math.abs(pos.x - lastSentRef.current.x) > 0.5 ||
+            Math.abs(pos.z - lastSentRef.current.z) > 0.5;
+        const rotationChanged = Math.abs(currentRotation - lastSentRef.current.rotation) > 0.05;
+
+        if (positionChanged || rotationChanged) {
+            ws.sendPosition(
+                pos.x,
+                pos.y,
+                pos.z,
+                { x: 0, y: currentRotation, z: 0 }
+            );
+            lastSentRef.current = {
+                x: pos.x,
+                z: pos.z,
+                rotation: currentRotation
+            };
         }
 
         useVehicleStore.getState().setVehiclePosition(modelRef.current.position.clone());

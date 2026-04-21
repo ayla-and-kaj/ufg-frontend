@@ -6,7 +6,6 @@ import useSession from "@/stores/session";
 import { useEffect } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import TileMap from "@/canvas/TileMap";
-import Targets from "@/canvas/Targets";
 import OtherPlayers from "@/canvas/OtherPlayers.tsx";
 
 export default function Scene() {
@@ -37,7 +36,6 @@ export default function Scene() {
                 <directionalLight position={[10, 15, -10]} castShadow />
                 <Vehicle />
                 <TileMap />
-                <Targets />
                 <OtherPlayers />
             </Canvas>
         </KeyboardControls>

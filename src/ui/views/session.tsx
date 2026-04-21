@@ -1,8 +1,8 @@
-import Button from "@/ui/components/Button";
-import Header from "@/ui/components/Header";
-import Input from "@/ui/components/Input";
-import View from "@/ui/components/View";
-import Link from "@/ui/components/Link";
+import Button from "@/ui/components/button";
+import Header from "@/ui/components/header";
+import Input from "@/ui/components/input";
+import View from "@/ui/components/view";
+import Link from "@/ui/components/link";
 import usePlayer from "@/stores/player";
 import { NotificationType } from "@/ui/components/notification/type";
 import { useNotifications } from "@/stores/notification";
