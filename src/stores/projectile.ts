@@ -11,6 +11,8 @@ export interface Projectile {
 
 type ProjectileStore = {
     projectiles: Projectile[];
+    charge: number;
+    setCharge: (charge: number) => void;
     addProjectile: (p: Omit<Projectile, "id" | "age">) => void;
     updateProjectiles: (delta: number) => void;
 };
@@ -19,6 +21,9 @@ let nextId = 0;
 
 export const useProjectileStore = create<ProjectileStore>((set) => ({
     projectiles: [],
+    charge: 0,
+
+    setCharge: (charge) => set({ charge }),
 
     addProjectile: ({ position, direction }) =>
         set((state) => ({
@@ -30,6 +35,6 @@ export const useProjectileStore = create<ProjectileStore>((set) => ({
 
     updateProjectiles: (delta) =>
         set((state) => ({
-            projectiles: processProjectiles(state.projectiles, delta)
+            projectiles: processProjectiles(state.projectiles, delta),
         })),
 }));

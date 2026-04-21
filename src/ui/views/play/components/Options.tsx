@@ -2,7 +2,7 @@ import { leave as leaveSession } from "@/services/session";
 import { useNotifications } from "@/stores/notification";
 import usePlayer from "@/stores/player";
 import useSession from "@/stores/session";
-import Button from "@/ui/components/button";
+import Button from "@/ui/components/Button";
 import { NotificationType } from "@/ui/components/notification/type";
 import { useNavigate } from "@tanstack/react-router";
 
@@ -43,6 +43,38 @@ export default function Options() {
         }
     }
 
+    async function reset() {
+        try {
+            const player = playerStore.player;
+            if (!player) throw new Error("Not logged in!");
+
+            const session = sessionStore.session;
+            if (!session) throw new Error("Not in session!");
+
+            playerStore.unLoadPlayer();
+            sessionStore.unLoadSession();
+
+            notify({
+                type: NotificationType.INFO,
+                title: "Succesfully resetted!",
+                message: `Left session "${session.code}"`,
+                duration: 3000,
+            });
+
+            navigate({ to: "/player" });
+        } catch (error) {
+            const message = (error as Error).message;
+            notify({
+                type: NotificationType.ERROR,
+                title: "Something went wrong!",
+                message: message,
+                duration: 3000,
+            });
+        }
+    }
+
+
+
     function copy() {
         if (!sessionStore.session) return;
 
@@ -73,6 +105,7 @@ export default function Options() {
             </button>
 
             <Button onClick={leave}>Leave Session</Button>
+            <Button onClick={reset}>Debug Reset</Button>
         </section >
     )
 }

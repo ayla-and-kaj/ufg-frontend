@@ -7,9 +7,9 @@ import { useFollowCamera } from "@/hooks/follow-camera";
 import { VEHICLE_CONFIGS } from "@/config/vehicles";
 import { Vehicle as Model } from "@/models/vehicle";
 import usePlayer from "@/stores/player";
-import Projectiles from "./Projectiles";
-import { useProjectiles } from "../hooks/projectiles";
-import {useInterpolation} from "@/hooks/interpolation.ts";
+import Projectiles from "@/canvas/Projectiles";
+import { useProjectiles } from "@/hooks/projectiles";
+import { useInterpolation } from "@/hooks/interpolation.ts";
 
 
 export default function Vehicle() {
@@ -39,7 +39,7 @@ export default function Vehicle() {
                 key={vehicle}
                 object={scene}
                 scale={config.scale}
-                position={[0, -0.5, 0]}
+                position={[0, 0, 0]}
             />
             <Projectiles />
         </>

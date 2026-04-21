@@ -3,52 +3,72 @@ import { useKeyboardControls } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { useVehicleStore } from "@/stores/vehicle";
-import { SimpleWebSocket } from "@/services/socket";
 import useSession from "@/stores/session";
 import usePlayer from "@/stores/player";
 import { useOtherPlayerStore } from "@/stores/other-players";
-import { PlayerLocation } from "@/models/location";
+import { LocationMessage, LocationSocket } from "@/services/socket/locations";
 
 const TURN_SPEED = 1;
 const MAX_SPEED = 7;
 
-const ws = new SimpleWebSocket();
-
 export function useVehicleControls(modelRef: React.RefObject<THREE.Group | null>) {
     const velocityRef = useRef(0);
+    const socketRef = useRef<LocationSocket | null>(null);
     const [, getKeys] = useKeyboardControls();
 
     const session = useSession((state) => state.session);
     const player = usePlayer((state) => state.player);
     const lastSentRef = useRef({ x: 0, z: 0, rotation: 0 });
+    const pendingRespawn = useRef<{ x: number; z: number } | null>(null);
 
     useEffect(() => {
-        if (session?.id && player?.id) {
-            ws.connect(session.id, player.id);
+        if (!session?.id || !player?.id) return;
 
-            ws.onPositionUpdate((locations: PlayerLocation[]) => {
-                const otherPlayerStore = useOtherPlayerStore.getState();
+        const socket = new LocationSocket();
+        socketRef.current = socket;
+        socket.connect(session.id, player.id);
 
-                locations.forEach((location) => {
-                    if (location.player.id === player.id) return;
+        socket.onMessage((data: LocationMessage[]) => {
+            data.forEach((location) => {
+                if (location.id === player.id) {
+                    const model = modelRef.current;
+                    if (!model) return;
 
-                    otherPlayerStore.updatePlayer(
-                        location.player,
-                        location.position,
-                        location.rotation
-                    );
-                });
+                    const dx = location.position.x - model.position.x;
+                    const dz = location.position.z - model.position.z;
+
+                    const distSq = dx * dx + dz * dz;
+
+                    if (distSq > 20 * 20) pendingRespawn.current = location.position;
+                    return;
+                }
+
+
+                useOtherPlayerStore.getState().updatePlayer(location);
             });
-        }
+        });
 
         return () => {
-            ws.disconnect();
+            socket.disconnect();
+            socketRef.current = null;
             useOtherPlayerStore.getState().clearPlayers();
         };
     }, [session?.id, player?.id]);
 
     useFrame((_, delta) => {
-        if (!modelRef.current) return;
+        if (!modelRef.current || !socketRef.current) return;
+
+        if (pendingRespawn.current) {
+            const { x, z } = pendingRespawn.current;
+
+            modelRef.current.position.set(x, 0, z);
+            modelRef.current.rotation.set(0, 0, 0);
+            velocityRef.current = 0;
+
+            lastSentRef.current = { x, z, rotation: 0 };
+            pendingRespawn.current = null;
+        }
+
         const { forward, backward, left, right } = getKeys();
 
         const targetVelocity = forward ? MAX_SPEED : backward ? -MAX_SPEED : 0;
@@ -66,24 +86,26 @@ export function useVehicleControls(modelRef: React.RefObject<THREE.Group | null>
             if (right) modelRef.current.rotation.y -= TURN_SPEED * delta;
         }
 
-        const pos = modelRef.current.position;
+        const position = modelRef.current.position;
         const currentRotation = modelRef.current.rotation.y;
 
-        const positionChanged = Math.abs(pos.x - lastSentRef.current.x) > 0.5 ||
-            Math.abs(pos.z - lastSentRef.current.z) > 0.5;
+        const positionChanged = Math.abs(position.x - lastSentRef.current.x) > 0.5 ||
+            Math.abs(position.z - lastSentRef.current.z) > 0.5;
         const rotationChanged = Math.abs(currentRotation - lastSentRef.current.rotation) > 0.05;
 
         if (positionChanged || rotationChanged) {
-            ws.sendPosition(
-                pos.x,
-                pos.y,
-                pos.z,
-                { x: 0, y: currentRotation, z: 0 }
-            );
+            if (!player) return;
+
+            socketRef.current.sendMessage({
+                player: player.id,
+                position: { x: position.x, z: position.z },
+                rotation: currentRotation,
+            });
+
             lastSentRef.current = {
-                x: pos.x,
-                z: pos.z,
-                rotation: currentRotation
+                x: position.x,
+                z: position.z,
+                rotation: currentRotation,
             };
         }
 

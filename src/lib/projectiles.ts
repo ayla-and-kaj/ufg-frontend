@@ -5,6 +5,7 @@ import * as THREE from "three"
 
 const PROJECTILE_LIFETIME = 2;
 const PROJECTILE_SPEED = 20;
+const HIT_RADIUS = 1;
 const raycaster = new THREE.Raycaster();
 
 function getAllPlayerMeshes(refs: Map<PlayerId, THREE.Group>) {
@@ -12,6 +13,8 @@ function getAllPlayerMeshes(refs: Map<PlayerId, THREE.Group>) {
     const meshToPlayerId = new Map<THREE.Object3D, PlayerId>();
 
     for (const [playerId, group] of refs) {
+        group.updateWorldMatrix(true, true);
+
         group.traverse((child) => {
             if ((child as THREE.Mesh).isMesh) {
                 meshes.push(child);
@@ -23,25 +26,53 @@ function getAllPlayerMeshes(refs: Map<PlayerId, THREE.Group>) {
     return { meshes, meshToPlayerId };
 }
 
+function checkProximityHit(
+    projectilePos: THREE.Vector3,
+    refs: Map<PlayerId, THREE.Group>
+): PlayerId | null {
+    let closestId: PlayerId | null = null;
+    let closestDist = HIT_RADIUS;
+
+    for (const [playerId, group] of refs) {
+        const dist = projectilePos.distanceTo(group.position);
+        if (dist < closestDist) {
+            closestDist = dist;
+            closestId = playerId;
+        }
+    }
+
+    return closestId;
+}
+
 function checkForHitAndDestroy(
     projectilePos: THREE.Vector3,
     projectileDir: THREE.Vector3,
     stepDistance: number,
     meshes: THREE.Object3D[],
-    meshToPlayerId: Map<THREE.Object3D, PlayerId>
+    meshToPlayerId: Map<THREE.Object3D, PlayerId>,
+    refs: Map<PlayerId, THREE.Group>
 ): boolean {
     raycaster.set(projectilePos, projectileDir);
-    raycaster.far = stepDistance + 1.5;
+    raycaster.far = stepDistance + HIT_RADIUS;
 
     const hits = raycaster.intersectObjects(meshes, false);
-    if (hits.length === 0) return false;
+    if (hits.length > 0) {
+        const id = meshToPlayerId.get(hits[0].object);
+        if (id !== undefined) {
+            useOtherPlayerStore.getState().hitPlayer(id);
+            return true;
+        }
 
-    const id = meshToPlayerId.get(hits[0].object);
-    if (id === undefined) return true;
+        return true;
+    }
 
-    const { hitPlayer } = useOtherPlayerStore.getState();
-    hitPlayer(id);
-    return true;
+    const proximityId = checkProximityHit(projectilePos, refs);
+    if (proximityId !== null) {
+        useOtherPlayerStore.getState().hitPlayer(proximityId);
+        return true;
+    }
+
+    return false;
 }
 
 function moveProjectile(projectile: Projectile, delta: number): Projectile {
@@ -71,7 +102,8 @@ export function processProjectiles(
             projectile.direction,
             stepDistance,
             meshes,
-            meshToPlayerId
+            meshToPlayerId,
+            refs
         );
 
         const isTooOld = movedProjectile.age >= PROJECTILE_LIFETIME;
