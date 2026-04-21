@@ -10,6 +10,7 @@ export interface Projectile {
 }
 
 type ProjectileStore = {
+
     projectiles: Projectile[];
     charge: number;
     setCharge: (charge: number) => void;
