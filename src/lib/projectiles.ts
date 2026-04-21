@@ -1,30 +1,26 @@
+import { PlayerId } from "@/models/player";
+import { useOtherPlayerStore } from "@/stores/other-players";
 import { Projectile } from "@/stores/projectile";
-import { TargetEntity, useTargetStore } from "@/stores/target";
 import * as THREE from "three"
 
 const PROJECTILE_LIFETIME = 2;
 const PROJECTILE_SPEED = 20;
 const raycaster = new THREE.Raycaster();
 
-function getAllTargetMeshes(targets: TargetEntity[], refs: Map<number, THREE.Group>) {
+function getAllPlayerMeshes(refs: Map<PlayerId, THREE.Group>) {
     const meshes: THREE.Object3D[] = [];
-    const meshToTargetId = new Map<THREE.Object3D, number>();
+    const meshToPlayerId = new Map<THREE.Object3D, PlayerId>();
 
-    for (const target of targets) {
-        if (!target.alive) continue;
-
-        const targetGroup = refs.get(target.id);
-        if (!targetGroup) continue;
-
-        targetGroup.traverse((child) => {
+    for (const [playerId, group] of refs) {
+        group.traverse((child) => {
             if ((child as THREE.Mesh).isMesh) {
                 meshes.push(child);
-                meshToTargetId.set(child, target.id);
+                meshToPlayerId.set(child, playerId);
             }
         });
     }
 
-    return { meshes, meshToTargetId };
+    return { meshes, meshToPlayerId };
 }
 
 function checkForHitAndDestroy(
@@ -32,43 +28,37 @@ function checkForHitAndDestroy(
     projectileDir: THREE.Vector3,
     stepDistance: number,
     meshes: THREE.Object3D[],
-    meshToTargetId: Map<THREE.Object3D, number>
+    meshToPlayerId: Map<THREE.Object3D, PlayerId>
 ): boolean {
     raycaster.set(projectilePos, projectileDir);
     raycaster.far = stepDistance + 1.5;
 
     const hits = raycaster.intersectObjects(meshes, false);
-
     if (hits.length === 0) return false;
 
-    const hitTargetId = meshToTargetId.get(hits[0].object);
-    if (hitTargetId !== undefined) {
-        const { hitTarget } = useTargetStore.getState();
-        hitTarget(hitTargetId);
-    }
+    const id = meshToPlayerId.get(hits[0].object);
+    if (id === undefined) return true;
 
+    const { hitPlayer } = useOtherPlayerStore.getState();
+    hitPlayer(id);
     return true;
 }
 
 function moveProjectile(projectile: Projectile, delta: number): Projectile {
     const distance = PROJECTILE_SPEED * delta;
-    const newPosition = projectile.position.clone().addScaledVector(projectile.direction, distance);
-    const newAge = projectile.age + delta;
+    const position = projectile.position.clone().addScaledVector(projectile.direction, distance);
+    const age = projectile.age + delta;
 
-    return {
-        ...projectile,
-        position: newPosition,
-        age: newAge
-    };
+    return { ...projectile, position, age };
 }
 
 export function processProjectiles(
     projectiles: Projectile[],
     delta: number
 ): Projectile[] {
-    const { targets, refs } = useTargetStore.getState();
+    const { refs } = useOtherPlayerStore.getState();
 
-    const { meshes, meshToTargetId } = getAllTargetMeshes(targets, refs);
+    const { meshes, meshToPlayerId } = getAllPlayerMeshes(refs);
     const stepDistance = PROJECTILE_SPEED * delta;
 
     const survivors: Projectile[] = [];
@@ -81,14 +71,11 @@ export function processProjectiles(
             projectile.direction,
             stepDistance,
             meshes,
-            meshToTargetId
+            meshToPlayerId
         );
 
         const isTooOld = movedProjectile.age >= PROJECTILE_LIFETIME;
-
-        if (!hadCollision && !isTooOld) {
-            survivors.push(movedProjectile);
-        }
+        if (!hadCollision && !isTooOld) survivors.push(movedProjectile);
     }
 
     return survivors;

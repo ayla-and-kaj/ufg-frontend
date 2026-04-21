@@ -2,9 +2,7 @@ import { leave as leaveSession } from "@/services/session";
 import { useNotifications } from "@/stores/notification";
 import usePlayer from "@/stores/player";
 import useSession from "@/stores/session";
-import Button from "@/ui/components/Button";
-import Card from "@/ui/components/card";
-import Input from "@/ui/components/Input";
+import Button from "@/ui/components/button";
 import { NotificationType } from "@/ui/components/notification/type";
 import { useNavigate } from "@tanstack/react-router";
 
@@ -58,7 +56,6 @@ export default function Options() {
     }
 
     if (!playerStore.player || !sessionStore.session) return null;
-
 
     return (
         <section className="absolute right-2 bottom-2 rounded-md p-4 flex flex-col gap-2">

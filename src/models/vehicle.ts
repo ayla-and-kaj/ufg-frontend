@@ -2,7 +2,6 @@ export const Vehicle = {
     PLANE: "plane",
     AMBULANCE: "ambulance",
     BOAT: "boat",
-    // TRAIN: "train",
 } as const;
 
 export type Vehicle = (typeof Vehicle)[keyof typeof Vehicle];
@@ -30,9 +29,7 @@ export function getEmoji(vehicle: Vehicle) {
             return "🚑";
         case Vehicle.BOAT:
             return "🚤";
-        case Vehicle.TRAIN:
-            return "🚂";
         default:
-            return "";
+            return ":(";
     }
 }

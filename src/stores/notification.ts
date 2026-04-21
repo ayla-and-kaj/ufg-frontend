@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { Props as NotificationProps } from "@/ui/components/notification/Notification";
+import { Props as NotificationProps } from "@/ui/components/notification/notification";
 import { brand } from "@/lib/brand";
 import { NotificationId } from "@/ui/components/notification/id";
 
