@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-import { VehicleConfig } from "../config/vehicles";
+import { VehicleConfig } from "@/config/vehicles";
 
 export function useFollowCamera(
     modelRef: React.RefObject<THREE.Group | null>,

@@ -6,12 +6,14 @@ const URL = "http://localhost:8000/players";
 export async function play(name: string, vehicle: Vehicle) {
     if (name.length <= 0) throw new Error("Username is empty");
 
+    const hash = name.split('').reduce((h, c) => (Math.imul(31, h) + c.charCodeAt(0)) | 0, 5381).toString();
+
     const response = await fetch(URL, {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
         },
-        body: JSON.stringify({ name, vehicle }),
+        body: JSON.stringify({ name, hash, vehicle }),
     });
 
     if (!response.ok) {

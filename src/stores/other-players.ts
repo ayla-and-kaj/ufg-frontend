@@ -1,18 +1,14 @@
 import { create } from "zustand";
 import * as THREE from "three";
 import { kill } from "@/services/session";
-import {Player, PlayerId} from "@/models/player";
+import { PlayerId } from "@/models/player";
 import usePlayer from "@/stores/player";
 import useSession from "@/stores/session";
-import {Vehicle} from "@/models/vehicle.ts";
+import { LocationMessage } from "@/services/socket/locations";
 
 export interface OtherPlayer {
     id: PlayerId;
-    name: string;
-    vehicle: Vehicle;
-    currentPosition: THREE.Vector3;
     targetPosition: THREE.Vector3;
-    currentRotation: THREE.Euler;
     targetRotation: THREE.Euler;
 }
 
@@ -20,25 +16,26 @@ interface OtherPlayerStore {
     players: Record<PlayerId, OtherPlayer>;
     refs: Map<PlayerId, THREE.Group>;
     setRef: (id: PlayerId, ref: THREE.Group | null) => void;
-    updatePlayer: (player: Player, position: {x: number, y: number, z: number}, rotation: {x: number, y: number, z: number}) => void;
+    updatePlayer: (message: LocationMessage) => void;
     removePlayer: (id: PlayerId) => void;
     hitPlayer: (id: PlayerId) => Promise<void>;
     clearPlayers: () => void;
     updatePositions: (deltaTime: number) => void;
 }
 
-export const useOtherPlayerStore = create<OtherPlayerStore>((set) => ({
-    players: {},
+const TELEPORT_THRESHOLD = 20;
 
+export const useOtherPlayerStore = create<OtherPlayerStore>((set, get) => ({
+    players: {},
     refs: new Map(),
 
-    setRef: (id: PlayerId, ref: THREE.Group | null) => {
+    setRef: (id, ref) => {
         set((state) => {
             const refs = new Map(state.refs);
 
             if (ref) {
                 refs.set(id, ref);
-                return { refs }
+                return { refs };
             }
 
             refs.delete(id);
@@ -46,82 +43,74 @@ export const useOtherPlayerStore = create<OtherPlayerStore>((set) => ({
         });
     },
 
-    updatePlayer: (player, position, rotation) => {
+    updatePlayer: (message: LocationMessage) => {
         set((state) => {
-            const existing = state.players[player.id];
+            const { id, position, rotation } = message;
+            const existing = state.players[id];
+
+            const targetPosition = new THREE.Vector3(position.x, 0, position.z);
+            const targetRotation = new THREE.Euler(0, rotation, 0);
 
             if (existing) {
+                const distance = existing.targetPosition.distanceTo(targetPosition);
+                const shouldTeleport = distance > TELEPORT_THRESHOLD;
+
+                if (shouldTeleport) {
+                    const ref = get().refs.get(message.id);
+                    if (ref) {
+                        ref.position.set(position.x, 0, position.z);
+                        ref.rotation.set(0, rotation, 0);
+                    }
+                }
+
                 return {
                     players: {
                         ...state.players,
-                        [player.id]: {
-                            ...existing,
-                            targetPosition: new THREE.Vector3(position.x, position.y, position.z),
-                            targetRotation: new THREE.Euler(rotation.x, rotation.y, rotation.z),
-                        }
-                    }
-                };
-            } else {
-                const pos = new THREE.Vector3(position.x, position.y, position.z);
-                const rot = new THREE.Euler(rotation.x, rotation.y, rotation.z);
-                return {
-                    players: {
-                        ...state.players,
-                        [player.id]: {
-                            id: player.id,
-                            name: player.name,
-                            vehicle: player.vehicle,
-                            currentPosition: pos.clone(),
-                            targetPosition: pos.clone(),
-                            currentRotation: rot.clone(),
-                            targetRotation: rot.clone(),
-                        }
-                    }
+                        [id]: { ...existing, targetPosition, targetRotation },
+                    },
                 };
             }
+
+            return {
+                players: {
+                    ...state.players,
+                    [id]: { id, targetPosition, targetRotation },
+                },
+            };
         });
     },
 
     updatePositions: (deltaTime: number) => {
-        set((state) => {
-            const newPlayers = { ...state.players };
-            const SMOOTHING_SPEED = 8.0;
+        const { players, refs } = get();
+        const SMOOTHING_SPEED = 8.0;
+        const time = Math.min(SMOOTHING_SPEED * deltaTime, 1);
 
-            for (const [id, playerData] of Object.entries(newPlayers)) {
-                const t = SMOOTHING_SPEED * deltaTime;
+        for (const [id, playerData] of Object.entries(players)) {
+            const ref = refs.get(id as PlayerId);
+            if (!ref) continue;
 
-                const newPos = new THREE.Vector3(
-                    playerData.currentPosition.x + (playerData.targetPosition.x - playerData.currentPosition.x) * t,
-                    playerData.currentPosition.y + (playerData.targetPosition.y - playerData.currentPosition.y) * t,
-                    playerData.currentPosition.z + (playerData.targetPosition.z - playerData.currentPosition.z) * t,
-                );
+            ref.position.x += (playerData.targetPosition.x - ref.position.x) * time;
+            ref.position.z += (playerData.targetPosition.z - ref.position.z) * time;
 
-                const newRot = new THREE.Euler(
-                    playerData.currentRotation.x + (playerData.targetRotation.x - playerData.currentRotation.x) * t,
-                    playerData.currentRotation.y + (playerData.targetRotation.y - playerData.currentRotation.y) * t,
-                    playerData.currentRotation.z + (playerData.targetRotation.z - playerData.currentRotation.z) * t,
-                );
-
-                newPlayers[id as PlayerId] = { ...playerData, currentPosition: newPos, currentRotation: newRot };
-            }
-            return { players: newPlayers };
-        });
+            ref.rotation.y += (playerData.targetRotation.y - ref.rotation.y) * time;
+        }
     },
 
-    removePlayer: (playerId) => {
+    removePlayer: (id: PlayerId) => {
         set((state) => {
             const newPlayers = { ...state.players };
-            delete newPlayers[playerId];
+            delete newPlayers[id];
             return { players: newPlayers };
         });
     },
 
     clearPlayers: () => set({ players: {} }),
 
-    hitPlayer: async (id) => {
-        const playerStore = usePlayer.getState();
-        const sessionStore = useSession.getState();
-        if (!playerStore.player || !sessionStore.session) return;
-        await kill(sessionStore.session.id, id, playerStore.player.id);
+    hitPlayer: async (id: PlayerId) => {
+        const { player } = usePlayer.getState();
+        const { session } = useSession.getState();
+        if (!player || !session) return;
+
+        await kill(session.id, id, player.id);
     },
 }));

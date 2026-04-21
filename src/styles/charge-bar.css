@@ -1,0 +1,9 @@
+.charging {
+    background-color: white;
+    box-shadow: none;
+}
+
+.charged {
+    background-color: orange;
+    box-shadow: 0 0 8px 2px #ff6a00aa;
+}
