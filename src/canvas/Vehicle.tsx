@@ -1,7 +1,6 @@
 import { useAnimations, useGLTF } from "@react-three/drei";
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
-import { useFitCameraToModel } from "@/hooks/fit-camera";
 import { useVehicleControls } from "@/hooks/controls";
 import { useFollowCamera } from "@/hooks/follow-camera";
 import { VEHICLE_CONFIGS } from "@/config/vehicles";
@@ -30,7 +29,7 @@ export default function Vehicle() {
     useVehicleControls(modelRef);
     useFollowCamera(modelRef, config);
     useProjectiles(modelRef);
-    useFitCameraToModel(modelRef, { distanceMultiplier: 0.5, offsetY: 0 });
+    //useFitCameraToModel(modelRef, { distanceMultiplier: 0.5, offsetY: 0 });
     useInterpolation();
 
     return (
