@@ -2,34 +2,18 @@ import { PlayerId } from "@/models/player";
 import { SessionId } from "@/models/session";
 import { Socket } from "@/services/socket/socket";
 
-interface ProjectileMessage {
-    id: PlayerId;
-    position: {
-        x: number;
-        z: number;
-    },
-    rotation: number;
+export interface ProjectileMessage {
+    shooter: PlayerId;
+    position: { x: number; y: number; z: number };
+    direction: { x: number; y: number; z: number };
 }
 
-interface ProjectilePayload {
-    id: PlayerId;
-    position: {
-        x: number;
-        z: number;
-    },
-    rotation: number;
-}
-
-export class ProjectileSocket extends Socket<ProjectileMessage, ProjectilePayload> {
+export class ProjectileSocket extends Socket<ProjectileMessage, ProjectileMessage> {
     protected getPath(session: SessionId, player: PlayerId): string {
         return `ws://localhost:8000/wss/${session}/projectiles/${player}`;
     }
 
-    protected handleMessage(data: ProjectileMessage[]) {
-        super.handleMessage(data);
-    }
-
-    sendMessage(payload: ProjectilePayload) {
+    sendMessage(payload: ProjectileMessage) {
         this.send(payload);
     }
 }
