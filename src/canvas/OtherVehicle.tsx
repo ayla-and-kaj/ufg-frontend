@@ -9,13 +9,13 @@ import {useOtherPlayerStore} from "@/stores/other-players";
 interface Props {
     id: PlayerId;
     vehicle: string;
-    setRef: (id: PlayerId, ref: THREE.Object3D | null) => void;
+    setRef: (id: PlayerId, ref: THREE.Group | null) => void;
 }
 
 export default function OtherVehicle({id, vehicle, setRef}: Props) {
     const config = VEHICLE_CONFIGS[vehicle as Vehicle] ?? VEHICLE_CONFIGS[Vehicle.PLANE];
     const {scene, animations} = useGLTF(config.modelPath);
-    const sceneRef = useRef<THREE.Object3D>(null);
+    const sceneRef = useRef<THREE.Group>(null);
     const clonedScene = useMemo(() => scene.clone(true), [scene]);
     const {actions, names} = useAnimations(animations, sceneRef);
 
