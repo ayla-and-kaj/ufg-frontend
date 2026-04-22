@@ -1,47 +1,42 @@
-import { useAnimations, useGLTF } from "@react-three/drei";
-import { useEffect, useMemo, useRef } from "react";
+import {useAnimations, useGLTF} from "@react-three/drei";
+import {useEffect, useMemo, useRef} from "react";
 import * as THREE from "three";
-import { VEHICLE_CONFIGS } from "@/config/vehicles";
-import { Vehicle as Model } from "@/models/vehicle";
-import { type PlayerId } from "@/models/player";
-import { useOtherPlayerStore } from "@/stores/other-players";
+import {VEHICLE_CONFIGS} from "@/config/vehicles";
+import {Vehicle} from "@/models/vehicle";
+import {type PlayerId} from "@/models/player";
+import {useOtherPlayerStore} from "@/stores/other-players";
 
 interface Props {
     id: PlayerId;
     vehicle: string;
-    setRef: (id: PlayerId, ref: THREE.Group | null) => void;
+    setRef: (id: PlayerId, ref: THREE.Object3D | null) => void;
 }
 
-export default function OtherVehicle({ id, vehicle, setRef }: Props) {
-    const config = VEHICLE_CONFIGS[vehicle as Model] ?? VEHICLE_CONFIGS[Model.PLANE];
-    const { scene, animations } = useGLTF(config.modelPath);
-
+export default function OtherVehicle({id, vehicle, setRef}: Props) {
+    const config = VEHICLE_CONFIGS[vehicle as Vehicle] ?? VEHICLE_CONFIGS[Vehicle.PLANE];
+    const {scene, animations} = useGLTF(config.modelPath);
+    const sceneRef = useRef<THREE.Object3D>(null);
     const clonedScene = useMemo(() => scene.clone(true), [scene]);
-    const groupRef = useRef<THREE.Group>(null);
-    const { actions, names } = useAnimations(animations, groupRef);
-
-    const position = useOtherPlayerStore.getState().players[id]?.targetPosition;
-    const rotation = useOtherPlayerStore.getState().players[id]?.targetRotation;
+    const {actions, names} = useAnimations(animations, sceneRef);
 
     useEffect(() => {
-        const action = actions[names[0]];
-        if (!action) return;
-        action.reset().play();
+        actions[names[0]]?.reset().play();
     }, [actions, names]);
 
     useEffect(() => {
-        if (!groupRef.current) return;
-        setRef(id, groupRef.current);
+        if (!sceneRef.current) return;
+
+        const player = useOtherPlayerStore.getState().players[id];
+        if (player) {
+            sceneRef.current.position.copy(player.targetPosition);
+            sceneRef.current.rotation.set(0, player.targetRotation.y, 0);
+        }
+
+        setRef(id, sceneRef.current);
         return () => setRef(id, null);
     }, [id, setRef]);
 
     return (
-        <group
-            ref={groupRef}
-            position={position ? [position.x, position.y, position.z] : [0, 0, 0]}
-            rotation={rotation ? [rotation.x, rotation.y, rotation.z] : [0, 0, 0]}
-        >
-            <primitive object={clonedScene} scale={config.scale} />
-        </group>
+        <primitive ref={sceneRef} object={clonedScene} scale={config.scale}/>
     );
 }

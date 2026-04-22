@@ -98,6 +98,7 @@ export const useOtherPlayerStore = create<OtherPlayerStore>((set, get) => ({
         }
     },
 
+
     removePlayer: (id: PlayerId) => {
         set((state) => {
             const newPlayers = { ...state.players };
