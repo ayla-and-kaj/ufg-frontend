@@ -1,6 +1,6 @@
 import {useProjectileStore} from "@/stores/projectile";
 import {useEffect, useRef} from "react";
-import "@/styles/charge-bar.css"
+import {cn} from "@/lib/styles.ts";
 
 export default function ChargeBar() {
     const charge = useProjectileStore((s) => s.charge);
@@ -17,9 +17,7 @@ export default function ChargeBar() {
         <div className="fixed bottom-14 left-1/2 -translate-x-1/2 w-40 h-1.5 bg-white/15 rounded-full overflow-hidden">
             <div
                 ref={barRef}
-                className={`h-full rounded-full transition-all duration-100 ${
-                    charge >= 1 ? "charged" : "charging"
-                }`}
+                className={cn(`h-full rounded-full transition-all duration-100`, `${ charge >= 1 ? "bg-orange-500" : "bg-white"}`)}
             />
         </div>
     );
