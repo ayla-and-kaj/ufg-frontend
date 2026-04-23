@@ -4,8 +4,8 @@ import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { useVehicleStore } from "@/stores/vehicle";
 
-const GRID = 3;
-const SCALE: [number, number, number] = [3, 1, 3];
+const GRID = 5;
+const SCALE: [number, number, number] = [3, 3, 3];
 
 export default function TileMap() {
     const { scene } = useGLTF("/models/cartoon_world_map.glb");
@@ -14,6 +14,7 @@ export default function TileMap() {
     const { tileW, tileD } = useMemo(() => {
         const box = new THREE.Box3().setFromObject(scene);
         const s = new THREE.Vector3();
+
         box.getSize(s);
         return { tileW: s.x * SCALE[0], tileD: s.z * SCALE[2] };
     }, [scene]);
@@ -47,7 +48,7 @@ export default function TileMap() {
             const row = Math.floor(i / GRID) - Math.floor(GRID / 2);
             ref.position.x = Math.round(px / tileW) * tileW + col * tileW;
             ref.position.z = Math.round(pz / tileD) * tileD + row * tileD;
-            ref.position.y = -1;
+            ref.position.y = -2;
         });
     });
 
@@ -58,7 +59,9 @@ export default function TileMap() {
                     key={id}
                     object={clone}
                     scale={SCALE}
-                    ref={(el: any) => { tileRefs.current[i] = el; }}
+                    ref={(el: THREE.Group | undefined) => {
+                        if (el) tileRefs.current[i] = el as THREE.Group;
+                    }}
                 />
             ))}
         </>

@@ -93,7 +93,6 @@ export const useOtherPlayerStore = create<OtherPlayerStore>((set, get) => ({
 
             ref.position.x += (playerData.targetPosition.x - ref.position.x) * time;
             ref.position.z += (playerData.targetPosition.z - ref.position.z) * time;
-
             ref.rotation.y += (playerData.targetRotation.y - ref.rotation.y) * time;
         }
     },
